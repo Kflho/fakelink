@@ -464,6 +464,21 @@ test('markdown link destinations remain excluded', () => {
     assert.equal(isCovered(text.slice(text.indexOf(' and ')), 'git'), false);
 });
 
+test('fenced code blocks are excluded from linking', () => {
+    const closed = 'before git\n```js\nconst git = 1;\n```\nafter git';
+    assert.equal(isCovered(closed, 'git'), false);
+    assert.equal(isCovered(closed, 'git', closed.indexOf('const')), true);
+    assert.equal(isCovered(closed, 'git', closed.indexOf('after')), false);
+    const tilde = '~~~\nsee git\n~~~\nsee git';
+    assert.equal(isCovered(tilde, 'git'), true);
+    assert.equal(isCovered(tilde, 'git', tilde.lastIndexOf('git')), false);
+    const indented = '  ```\n  git inside\n  ```\n  git outside';
+    assert.equal(isCovered(indented, 'git'), true);
+    assert.equal(isCovered(indented, 'git', indented.lastIndexOf('git')), false);
+    const unclosed = 'intro\n```\ngit inside';
+    assert.equal(isCovered(unclosed, 'git'), true);
+});
+
 console.log('');
 console.log('ignored occurrences');
 
