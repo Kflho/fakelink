@@ -311,6 +311,7 @@ const zhCN: Record<string, string> = {
     'Open a Markdown note first, then run this command.': '请先打开一个 Markdown 笔记，再运行此命令。',
 
     'Add to excluded keywords': '加入排除关键词',
+    'Exclude this keyword here only': '仅本次排除该关键词',
     'Convert to real link': '转换为真实链接',
     'Exclude this file': '排除此文件',
     'Include this file': '包含此文件',
@@ -341,6 +342,14 @@ const zhCN: Record<string, string> = {
     'Done. {n} links converted ({errors} files failed, see the console).': '完成。{n} 个链接已固化（{errors} 个文件出错，详见控制台）。',
     'Done. Converted {n} virtual links across {files} notes.': '已完成。在 {files} 个笔记中固化了 {n} 个虚拟链接。',
     'Added: {path} ({n} total)': '已添加：{path}（共 {n} 个）',
+    'Selected {n} of {m} notes': '已勾选 {n} / {m} 篇笔记',
+    'No notes selected yet.': '尚未添加笔记。',
+    'Folder: {name}': '文件夹：{name}',
+    'Entire vault': '整个仓库',
+    'Convert all virtual links in a folder to real links': '转换文件夹内所有笔记的虚拟链接',
+    'Convert all virtual links in the entire vault to real links': '转换整个仓库所有笔记中的虚拟链接',
+    'Click "Choose notes..." to add notes, check the ones to process, then click "Scan and convert". Links inside tables are not processed.': '点击「选择笔记…」添加笔记，勾选要处理的笔记后点击「扫描并转换」；表格内的虚拟链接不处理。',
+    '{scope}: check the notes to process, then click "Scan and convert". Links inside tables are not processed.': '{scope}：勾选要处理的笔记后点击「扫描并转换」；表格内的虚拟链接不处理。',
 
     'Limit dictionary by folder': '按文件夹限定词库',
     'Notes inside a folder range only link to notes of the same range, global notes, and the files they reference with a real link.': '同一范围内的笔记只链接同范围的笔记、全局笔记，以及它用真实链接引用过的文件。',

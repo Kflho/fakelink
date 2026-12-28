@@ -14,6 +14,7 @@ import {
 } from './firstOccurrence';
 import type { FirstOccurrenceContext } from './firstOccurrence';
 import { findUrlRanges } from './excludedIntervals';
+import { occurrenceContext, isIgnoredOccurrence } from './ignoredOccurrences';
 
 // Import LinkerPlugin type - using require to avoid circular dependency
 type LinkerPluginType = import('../main').default;
@@ -802,6 +803,26 @@ export class GlossaryLinker extends MarkdownRenderChild {
                             for (const [urlFrom, urlTo] of findUrlRanges(text)) {
                                 if (!excludedIntervalTree) excludedIntervalTree = new IntervalTree();
                                 if (urlTo > urlFrom) excludedIntervalTree.insert([urlFrom, urlTo - 1]);
+                            }
+
+                            // "Ignore this occurrence": drop matches the user
+                            // turned off from the context menu. The block's
+                            // rendered text is the same context Reading View
+                            // records on the click.
+                            const ignoredHere = (this.settings.ignoredOccurrences ?? [])
+                                .filter((record) => record.path === this.ctx.sourcePath);
+                            if (ignoredHere.length > 0) {
+                                const block = childNode.parentElement?.closest('p, li, td, th, h1, h2, h3, h4, h5, h6')
+                                    ?? childNode.parentElement ?? this.containerEl;
+                                const blockText = block.textContent ?? '';
+                                const range = activeDocument.createRange();
+                                range.setStart(block, 0);
+                                range.setEndBefore(childNode);
+                                const nodeStart = range.toString().length;
+                                matches = matches.filter((match) => {
+                                    const context = occurrenceContext(blockText, nodeStart + match.from, nodeStart + match.to);
+                                    return !isIgnoredOccurrence(ignoredHere, this.ctx.sourcePath, match.originText, context);
+                                });
                             }
 
                             // Delete additions that links to already linked files
