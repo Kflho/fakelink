@@ -346,6 +346,7 @@ const zhCN: Record<string, string> = {
     'Converted {n} virtual links across {files} notes.': '已在 {files} 篇笔记中转换 {n} 个虚拟链接。',
     'Added: {path} ({n} total)': '已添加 {path}（共 {n} 篇）',
     'Selected {n} of {m} notes': '已勾选 {n} / {m} 篇笔记',
+    'Select all': '全选',
     'No notes selected yet.': '尚未添加笔记。',
     'Folder: {name}': '文件夹：{name}',
     'Entire vault': '整个仓库',
