@@ -93,11 +93,12 @@ export function scanVirtualLinks(
             const currentNodes = cacheTree.getCurrentMatchNodes(i, ownNote, undefined, sourceNote);
 
             for (const node of currentNodes) {
+                const endsAtWordBoundary = PrefixTree.isWordBoundaryForMatch(node.value, char);
                 if (!PrefixTree.shouldAcceptWordMatch(
                     settings,
                     node.value,
                     node.startsAtWordBoundary,
-                    isWordBoundary
+                    endsAtWordBoundary
                 )) {
                     continue;
                 }
@@ -149,7 +150,7 @@ export function scanVirtualLinks(
                     nTo,
                     filteredFiles,
                     node.type,
-                    !isWordBoundary,
+                    !endsAtWordBoundary,
                     settings,
                     plugin!,
                     node.headerId

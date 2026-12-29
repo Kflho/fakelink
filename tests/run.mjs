@@ -156,6 +156,98 @@ test('an inner substring is rejected unless matchAnyPartsOfWords is on', () => {
     assert.equal(PrefixTree.shouldAcceptWordMatch(S(true, false, false), 'nit', false, false), true);
 });
 
+console.log('CJK and spaced-script word boundaries');
+
+function scanKeywordText(text, keyword) {
+    const settings = {
+        matchAnyPartsOfWords: false,
+        matchBeginningOfWords: false,
+        matchEndOfWords: false,
+        excludeLinksToOwnNote: false,
+        perNoteExcludeKeywords: false,
+        excludedKeywords: [],
+        enableFrontmatterExcludeList: false,
+        allowSameNoteHeaderLinks: false,
+        includeAliases: false,
+        includeHeaders: false,
+        linkerDirectories: [],
+        excludedDirectories: [],
+        includeAllFiles: true,
+        tagToIncludeFile: 'linker-include',
+        tagToExcludeFile: 'linker-exclude',
+        tagToIgnoreCase: 'linker-ignore-case',
+        tagToMatchCase: 'linker-match-case',
+        propertyNameToIgnoreCase: 'linker-ignore-case',
+        propertyNameToMatchCase: 'linker-match-case',
+        headerMatchSymbols: false,
+        headerMatchStartSymbol: '',
+        headerMatchEndSymbol: '',
+        headerMatchOnlyBetweenSymbols: false,
+        excludeLinksToRealLinkedFiles: false,
+    };
+    const app = {
+        workspace: { getActiveFile: () => null },
+        metadataCache: { getFileCache: () => null },
+    };
+    const tree = new PrefixTree(app, settings);
+    tree.addFileWithName(keyword, { path: `${keyword}.md`, basename: keyword }, false);
+    tree.resetSearch();
+    const matches = [];
+    for (let i = 0; i <= text.length; i++) {
+        const char = i < text.length ? text[i] : '\n';
+        const isBoundary = PrefixTree.checkWordBoundary(char);
+        if (isBoundary || tree.hasWordEnd()) {
+            for (const node of tree.getCurrentMatchNodes(i)) {
+                const endsAtBoundary = PrefixTree.isWordBoundaryForMatch(node.value, char);
+                if (PrefixTree.shouldAcceptWordMatch(
+                    settings, node.value, node.startsAtWordBoundary, endsAtBoundary
+                )) {
+                    matches.push(text.slice(node.start, node.end));
+                }
+            }
+        }
+        tree.pushChar(char);
+    }
+    return matches;
+}
+
+test('a spaced-script keyword links next to CJK without a space', () => {
+    assert.deepEqual(scanKeywordText('见task note', 'task note'), ['task note']);
+    assert.deepEqual(scanKeywordText('task note见', 'task note'), ['task note']);
+    assert.deepEqual(scanKeywordText('见 task note', 'task note'), ['task note']);
+    assert.deepEqual(scanKeywordText('xtask note', 'task note'), []);
+    assert.deepEqual(scanKeywordText('task notes', 'task note'), []);
+    assert.deepEqual(scanKeywordText('我牙痛了', '牙痛'), ['牙痛']);
+});
+
+test('the first-occurrence check treats CJK neighbours as word boundaries', () => {
+    const settings = S(false, false, false);
+    assert.equal(containsAcceptedOccurrence('见task note', 'task note', settings), true);
+    assert.equal(containsAcceptedOccurrence('task note见', 'task note', settings), true);
+    assert.equal(containsAcceptedOccurrence('xtask note', 'task note', settings), false);
+});
+
+test('mixed CJK/Latin note names keep CJK substring matching beside Latin text', () => {
+    assert.deepEqual(scanKeywordText('见task笔记', 'task笔记'), ['task笔记']);
+    assert.deepEqual(scanKeywordText('task笔记见', 'task笔记'), ['task笔记']);
+    assert.deepEqual(scanKeywordText('xtask笔记', 'task笔记'), []);
+    assert.deepEqual(scanKeywordText('abc笔记task', '笔记task'), ['笔记task']);
+    assert.deepEqual(scanKeywordText('见笔记task', '笔记task'), ['笔记task']);
+    assert.deepEqual(scanKeywordText('我看B站', 'B站'), ['B站']);
+    assert.deepEqual(scanKeywordText('abc牙痛', '牙痛'), ['牙痛']);
+    assert.deepEqual(scanKeywordText('见A7', 'A7'), ['A7']);
+    assert.deepEqual(scanKeywordText('A7见', 'A7'), ['A7']);
+    assert.deepEqual(scanKeywordText('xA7', 'A7'), []);
+    assert.deepEqual(scanKeywordText('A7x', 'A7'), []);
+    assert.deepEqual(scanKeywordText('abc《阿童木》', '《阿童木》'), ['《阿童木》']);
+    assert.deepEqual(scanKeywordText('abc《Test》', '《Test》'), ['《Test》']);
+    assert.deepEqual(scanKeywordText('看node.js 教程', 'node.js 教程'), ['node.js 教程']);
+    assert.deepEqual(scanKeywordText('看2.5次元的诱惑', '2.5次元的诱惑'), ['2.5次元的诱惑']);
+    assert.deepEqual(scanKeywordText('见C++ note', 'C++ note'), ['C++ note']);
+    assert.deepEqual(scanKeywordText('用C++写', 'C++'), ['C++']);
+    assert.deepEqual(scanKeywordText('C++x', 'C++'), []);
+});
+
 console.log('convertLink.relative');
 
 // Shared by both conversion paths (convertLink and batchConvert), so the
