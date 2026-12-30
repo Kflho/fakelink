@@ -12,16 +12,14 @@ import { t } from './lang/helpers';
  * Update WHATS_NEW_VERSION and WHATS_NEW together when cutting a release; the
  * text mirrors RELEASE_NOTES.md.
  */
-export const WHATS_NEW_VERSION = '1.24.42';
+export const WHATS_NEW_VERSION = '1.24.44';
 
 /**
  * Each entry is the English original - t() turns it into Chinese when the UI
  * language is Chinese, so there is nothing to keep in sync by hand.
  */
 const WHATS_NEW: string[] = [
-    'New right-click item "Convert all links of this keyword in this document": converts every virtual link with the same keyword in the current note, including table cells when enabled.',
-    'New setting "Convert links inside tables" (on by default): single-note conversion can now handle table cells and escapes the pipe character so tables stay intact. Multi-note, folder and vault batch conversion still skips tables.',
-    'The settings page and batch conversion dialogs have a cleaner layout and shorter copy, with consistent Chinese/English terminology.',
+    'Maintenance release: nothing changes on screen. The target picker now marks the selected option with a class instead of the CSS :has selector, clearing the remaining style-lint warning from the community review.',
 ];
 
 export class WhatsNewModal extends Modal {
